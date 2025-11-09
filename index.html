@@ -583,7 +583,7 @@ bhagjaa</h2>
             function lockScroll(event) {
                 if (Math.abs(event.deltaY) < 25) return;
                 const now = Date.now();
-                if (now - lastScrollTime < 1500) return;
+                if (now - lastScrollTime < 1000) return; // ✅ Cooldown reduced to 1s
                 lastScrollTime = now;
                 if (isScrolling) return;
 
@@ -601,7 +601,7 @@ bhagjaa</h2>
 
                 gsap.to(scrollContainer, {
                     y: -currentSection * window.innerHeight,
-                    duration: 3.5, ease: "power2.inOut", // ✅ SLOWER SCROLL (was 2.4)
+                    duration: 2.4, ease: "power2.inOut", // ✅ FASTER SCROLL (was 3.5)
                     onComplete: () => { isScrolling = false; }
                 });
 
@@ -1066,7 +1066,7 @@ bhagjaa</h2>
                 if (name === "moon") { planets.moon.mesh.visible = true; planets.earth.mesh.visible = true; undimMat(planets.earth.material, 0.7); }
                 else if (name === "earth") planets.moon.mesh.visible = false; else planets.moon.mesh.visible = false;
                 currentLookAtTarget = name;
-                const pos = p.getWorldPosition(new THREE.Vector3()), moveDuration = (name === 'sun') ? 1.5 : 3.5; // ✅ SLOWER CAMERA (was 0.5/1.2)
+                const pos = p.getWorldPosition(new THREE.Vector3()), moveDuration = (name === 'sun') ? 1.5 : 2.4; // ✅ FASTER CAMERA (was 3.5)
                 gsap.to(cameraRig, { x: pos.x + shot.x, y: pos.y + shot.y, z: pos.z + shot.z, duration: moveDuration, ease: "power3.inOut", overwrite: "auto" });
                 gsap.to(cameraLookAt, { x: pos.x, y: pos.y, z: pos.z, duration: moveDuration, ease: "power3.inOut", overwrite: "auto" });
             }
