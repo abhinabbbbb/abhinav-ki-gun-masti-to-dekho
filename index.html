@@ -662,7 +662,8 @@ bhagjaa</h2>
                     scale: 1, 
                     filter: "blur(0px) drop-shadow(0 0 8px var(--accent))", 
                     rotationX: 0, 
-                    rotationY: 0 
+                    rotationY: 0,
+                    overwrite: "auto" // ✅ FIX: Overwrite any pending exit animations
                 });
 
                 // 4. Animate the spans in with a stagger
@@ -676,6 +677,7 @@ bhagjaa</h2>
                         ease: "power3.out",
                         stagger: 0.12, // ✅ Slower stagger (was 0.08)
                         delay: (delay || 0), // Overall delay for the animation to start
+                        overwrite: "auto", // ✅ FIX: Ensure this animation takes priority
                         onComplete: () => { // ✅ Re-added erase timer logic
                             element.eraseTimer = setTimeout(() => {
                                 const exitType = Math.floor(Math.random() * 5);
@@ -1188,7 +1190,18 @@ bhagjaa</h2>
                 if (starfield2) starfield2.rotation.y += 0.0002;
                 // Removed simple nearDust rotation in favor of drift above
                 
-                const t = elapsed * 0.6, driftX = Math.sin(t) * 3.0, driftY = Math.cos(t * 0.7) * 1.5, driftZ = Math.sin(t * 0.5) * 2.0;
+                const t = elapsed * 0.6;
+                let driftAmount = 1.0; // Default full drift
+
+                // ✅ FIX: Dampen camera drift on planet closeups to prevent "shaking"
+                if (currentLookAtTarget !== 'sun' && currentLookAtTarget !== 'belt' && currentLookAtTarget !== 'system') {
+                    driftAmount = 0.1; // Reduce drift by 90%
+                }
+                
+                const driftX = Math.sin(t) * 3.0 * driftAmount;
+                const driftY = Math.cos(t * 0.7) * 1.5 * driftAmount;
+                const driftZ = Math.sin(t * 0.5) * 2.0 * driftAmount;
+                
                 camera.position.set(cameraRig.x + driftX, cameraRig.y + driftY, cameraRig.z + driftZ);
                 updateDynamicLookAt(); updateLabels(); drawParticles();
                 renderer.render(scene, camera);
